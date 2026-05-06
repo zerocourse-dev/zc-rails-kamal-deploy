@@ -1,0 +1,42 @@
+# Kamal deploy configuration. Copy to deploy.yml and fill in your server details.
+# See https://kamal-deploy.org/docs/configuration for the full reference.
+
+service: zc-rails-kamal-deploy
+image: <YOUR_DOCKER_HUB_USER>/zc-rails-kamal-deploy
+
+servers:
+  web:
+    - <YOUR_SERVER_IP>      # e.g., 203.0.113.10
+
+# Kamal can manage Let's Encrypt certs for you. Set host to a real domain
+# pointing at the server above.
+proxy:
+  ssl: true
+  host: <YOUR_DOMAIN>       # e.g., app.example.com
+
+registry:
+  username: <YOUR_DOCKER_HUB_USER>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  clear:
+    RAILS_ENV: production
+    RAILS_LOG_TO_STDOUT: "true"
+    RAILS_SERVE_STATIC_FILES: "true"
+  secret:
+    - RAILS_MASTER_KEY
+
+# Kamal accessories let you run sidecar services like Redis, PostgreSQL, etc.
+# accessories:
+#   db:
+#     image: postgres:16
+#     host: <YOUR_SERVER_IP>
+#     env:
+#       clear:
+#         POSTGRES_USER: rails
+#         POSTGRES_DB: zc_rails_kamal_deploy_production
+#       secret:
+#         - POSTGRES_PASSWORD
+#     directories:
+#       - data:/var/lib/postgresql/data

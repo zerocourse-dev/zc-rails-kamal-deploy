@@ -1,0 +1,38 @@
+# Copy to deploy.yml after you fill in config/deploy.yml with your real
+# server. This workflow runs `kamal deploy` on every push to main, performing
+# zero-downtime rolling updates.
+#
+# Required GitHub secrets:
+#   KAMAL_REGISTRY_PASSWORD  — Docker Hub access token
+#   RAILS_MASTER_KEY         — contents of config/master.key
+#   SSH_PRIVATE_KEY          — private key for the deploy user on your server
+
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Kamal deploy
+        env:
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+        run: bundle exec kamal deploy
